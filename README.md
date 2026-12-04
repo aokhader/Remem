@@ -70,7 +70,7 @@ EmbeddingGemma2 turns every frame and question into a normalized 768-dimensional
 
 ## Ask page and answer card (Varick)
 
-The second iPhone opens `/ask`, types a question or holds the mic button, and gets an answer card back. `GET /ask?q=...` always answers 200 within `ASK_TIMEOUT_S` (5 s); any failure comes back as an `error` card instead of a crash.
+The second iPhone opens `/ask`, types a question or holds the mic button, and gets an answer card back. `GET /ask?q=...` always answers 200: any failure comes back as an `error` card instead of a crash, including the pipeline giving up after `ASK_TIMEOUT_S` (5 s). The page waits 8 s for the answer before it shows its own "took too long" card.
 
 - **Object from the question** (R6): plain regexes, no model. "Where are my keys?", "where did I leave my mug now", "have you seen my charger" → `keys` / `mug` / `charger`, embedded as "a photo of keys". "When was I at the whiteboard?" is a recall question instead.
 - **Code decides** (R7, R9): the index ranks frames, `decide()` sets the band, and the newest qualifying sighting wins, not the highest score. The card never takes its band from a model's free text.
@@ -90,7 +90,7 @@ The second iPhone opens `/ask`, types a question or holds the mic button, and ge
 
 ## Privacy
 
-Every frame is stored and searched only on this laptop: no vector, frame store or index ever leaves it. Only JPEGs in and answer cards out cross the cloudflared tunnel, whose HTTPS ends at Cloudflare's edge. No cloud APIs, no audio recorded.
+Every frame is stored and searched only on this laptop: no vector, frame store or index ever leaves it. Only JPEGs and questions in (typed, or a push-to-talk voice clip) and answer cards out cross the cloudflared tunnel, whose HTTPS ends at Cloudflare's edge. A voice clip is transcribed in memory on the laptop and never saved. No cloud APIs.
 
 ## Built with Claude Code
 
