@@ -6,7 +6,7 @@
 
 | Gate | Time | Pass when | Status | Checked |
 |---|---|---|---|---|
-| S0 | 2:45 (or earlier) | Skeleton on main: layout, `contracts.py`, `config.py`, every stub, fixtures, LICENSE, README skeleton | wip | 15:47 every endpoint curled on stub; pushed to main; LICENSE still missing |
+| S0 | 2:45 (or earlier) | Skeleton on main: layout, `contracts.py`, `config.py`, every stub, fixtures, LICENSE, README skeleton | wip | Dec 4: LICENSE added on `item-completion` (GitHub's Apache-2.0 template). 15:47 every endpoint curled on stub; pushed to main |
 | 1 | 3:15 | Aziz: Safari camera preview over the tunnel on venue Wi-Fi + one JPEG on disk · Daniel: one frame embedded on GPU < 0.5 s, "a photo of keys" ranks the keys photo 1st of 3 · Varick: ask page on 2nd iPhone sends a question, shows stub card from `GET /ask` · All: repo, LICENSE, README skeleton pushed, every stub live · PROPOSED items signed off | wip | 16:02 Aziz part passed: camera iPhone → tunnel → frames on disk (29 frames, lag 0.1 s) |
 | S1 | 3:45 | `eval/ground_truth.csv` pushed; `day.mp4` in `data/videos/` on the demo laptop | wip | 17:05 `daily.mp4` (2:21, 832×464, walk across campus) + `whiteboard.mp4` (0:14) in `data/videos/`; `ground_truth.csv` logs wallet + backpack, door ×2, footbridge, coffee kiosk, lab, whiteboard. **No keys or other props on camera** → "where are my keys" can't be checked on replay. 16:20 only a 4.5 s wallet test clip |
 | 2 | 4:45 | Replayed day answers "where are my keys" correctly end to end. **No → cut R10, R11, R13 + R12 except its counter** | todo | |
@@ -59,7 +59,7 @@
 | R13 | Moment recall | Daniel | Could | todo | cut if gate 2 fails |
 | R14 | Read answer aloud | Varick | Could | todo | |
 | R15 | Blur faces before save | Aziz | Could | todo | |
-| R16 | Public repo, license, README model table | All | Must | todo | |
+| R16 | Public repo, license, README model table | All | Must | wip | Dec 4 on `item-completion`: LICENSE (GitHub's Apache-2.0 template), Gemma 4 license = Apache 2.0, README ask-page section written. Repo visibility not checked; test-set numbers still blank |
 
 ## Demo rows — must pass twice in a row (demo.md)
 
@@ -85,7 +85,9 @@
 
 - **Now:** 17:55 **Memories** (not an R-row, outside rule 7): `/memories` page picks camera-roll photos → `POST /memories` → 1280 px JPEG dated by EXIF `DateTimeOriginal` (else file time) → same queue/index, so `/ask` searches photos + live frames together. Stub-mode HTTP run: 2 test photos in, "where are my keys" → act on the photo; 84 tests pass. 18:28 works on the iPhone over the tunnel (Aziz). README: State section + Aziz section. Card says "8771 h ago (6:46 AM)" for old photos: needs days + date in Varick's `format_ago`/`formatAgo`
 - 17:05 merged main (R4) into `aziz/capture` and pushed; stub smoke after merge OK (frames → index → keys act, passport none). `ground_truth.csv` logged from contact sheets of `daily.mp4` (start 16:30:00) + `whiteboard.mp4` (16:35:00); clocks chosen, files carry no creation time. Demo laptop has no torch/sentence-transformers/EG2 weights anywhere yet
-- **Next:** WSL clone `~/remem` (branch `aziz/capture` until it's on main) + model libs in `~/.venvs/remem` + EG2 download → replay wallet.mov, daily.mp4, whiteboard.mp4 in that order into `data/replay-day1` → ask wallet/backpack/passport → PR `aziz/capture` → main (main still has the R5 stub)
+- **Dec 4 (`item-completion`):** Phase A of the Must plan. LICENSE, README model table + ask-page section, 14/40 test windows. GPU dry run on this laptop (WSL `~/.venvs/remem`, torch 2.14 cu130, RTX 2000 Ada, bf16) running this checkout from `/mnt/d`: replay wallet.mov + daily.mp4 + whiteboard.mp4 → 479 frames, 0 dropped, 397 embedded / 82 dup / 0 failed, embed p50 127 ms, daily.mp4 (423 frames) in 59 s. `/ask` 0.1–0.3 s: wallet → ask, frame 14 (right: table by the window); keys → none; passport → **ask** (z 3.2, hallway) = false-found at placeholder Z_MIN=3. Replay stamps today's date, so a replay before ~16:50 local makes every card read "just now"
+- **Next (Dec 4):** record the props clip (7 props, 3 moved) → `data/videos/`; then ground truth from a contact sheet, fill the 25 prop windows (plus T40 if the clip has a window stretch; recall only, the sweep doesn't need it), fresh `replay-day1` after 16:50 local, sweep, HTTP run, gate 2
+- **Next (Oct 25):** WSL clone `~/remem` (branch `aziz/capture` until it's on main) + model libs in `~/.venvs/remem` + EG2 download → replay wallet.mov, daily.mp4, whiteboard.mp4 in that order into `data/replay-day1` → ask wallet/backpack/passport → PR `aziz/capture` → main (main still has the R5 stub)
 - **Blocked:** keys on video for gate 2's exact query (record a ~30 s 720p clip of keys on a table, or rely on the live stream from 5:30). LICENSE has to be added on github.com (Apache-2.0 template), not typed
 
 ## Daniel — index and retrieval
