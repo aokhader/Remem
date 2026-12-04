@@ -17,26 +17,38 @@ def _tz() -> ZoneInfo | None:
 
 
 def format_ago(seconds: float) -> str:
-    """< 60 s → "just now"; < 60 min → "N min ago"; else "N h M min ago"."""
+    """< 60 s → "just now"; < 60 min → "N min ago"; < 24 h → "N h M min ago"; else "N days ago"."""
     minutes = int(max(seconds, 0) // 60)
     if minutes < 1:
         return "just now"
     if minutes < 60:
         return f"{minutes} min ago"
     hours, minutes = divmod(minutes, 60)
-    return f"{hours} h {minutes} min ago"
+    if hours < 24:
+        return f"{hours} h {minutes} min ago"
+    days = hours // 24
+    return "1 day ago" if days == 1 else f"{days} days ago"
+
+
+def _time(dt: datetime) -> str:
+    return dt.strftime("%I:%M %p").lstrip("0")
 
 
 def format_clock(ts: float) -> str:
-    """Epoch seconds → "2:41 PM" in the venue's time zone."""
-    return datetime.fromtimestamp(ts, _tz()).strftime("%I:%M %p").lstrip("0")
+    """Epoch seconds → "2:41 PM" today, "Dec 2, 2:41 PM" another day, "Dec 2, 2025, 2:41 PM" another year."""
+    dt = datetime.fromtimestamp(ts, _tz())
+    today = datetime.now(dt.tzinfo).date()
+    if dt.date() == today:
+        return _time(dt)
+    year = f" {dt.year}," if dt.year != today.year else ""
+    return f"{dt:%b} {dt.day},{year} {_time(dt)}"  # dt.day: Windows strftime has no %-d
 
 
 def format_range(start_ts: float, end_ts: float) -> str:
-    """"2:47–2:49 PM", or "11:58 AM–12:03 PM" when the half of the day changes."""
-    start, end = format_clock(start_ts), format_clock(end_ts)
-    if start.split()[1] == end.split()[1]:
-        start = start.split()[0]
+    """"2:47–2:49 PM", "11:58 AM–12:03 PM" when the half of the day changes; another day: "Dec 2, 2:47–2:49 PM"."""
+    start, end = format_clock(start_ts), _time(datetime.fromtimestamp(end_ts, _tz()))
+    if start[-2:] == end[-2:]:
+        start = start[:-3]
     return f"{start}–{end}"
 
 

@@ -17,17 +17,23 @@ const BANDS = {
   error: { word: "ERROR", symbol: "!" },
 };
 
-/** "just now" · "12 min ago" · "1 h 5 min ago" — same rules as remem/answer/card.py. */
+/** "just now" · "12 min ago" · "1 h 5 min ago" · "3 days ago" — same rules as remem/answer/card.py. */
 export function formatAgo(seconds) {
   const minutes = Math.floor(Math.max(seconds ?? 0, 0) / 60);
   if (minutes < 1) return "just now";
   if (minutes < 60) return `${minutes} min ago`;
-  return `${Math.floor(minutes / 60)} h ${minutes % 60} min ago`;
+  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} h ${minutes % 60} min ago`;
+  const days = Math.floor(minutes / (24 * 60));
+  return days === 1 ? "1 day ago" : `${days} days ago`;
 }
 
-/** Epoch seconds → "2:41 PM" in the viewer's local time. */
+/** Epoch seconds → "2:41 PM" today, "Dec 2, 2:41 PM" another day, "Dec 2, 2025, 2:41 PM" another year (viewer's local time). */
 export function formatClock(ts) {
-  return new Date(ts * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const d = new Date(ts * 1000), now = new Date();
+  const time = { hour: "numeric", minute: "2-digit" };
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString([], time);
+  const year = d.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {};
+  return d.toLocaleString([], { month: "short", day: "numeric", ...year, ...time });
 }
 
 const frameUrl = (id) => `/frames/${id}.jpg`;
