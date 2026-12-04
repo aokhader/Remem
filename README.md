@@ -10,7 +10,7 @@ Stub mode (any laptop, no GPU):
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-pip install -U fastapi uvicorn numpy pillow ruff pytest
+pip install -U fastapi uvicorn numpy pillow tzdata ruff pytest
 REMEM_INDEX=stub VERIFY_BACKEND=none uvicorn remem.app:app --port 8000 --workers 1
 ```
 
