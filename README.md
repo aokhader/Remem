@@ -27,14 +27,14 @@ Demo laptop (WSL2 + NVIDIA GPU), the cloudflared tunnel and the phones: [context
 
 Working end to end on the demo laptop: live iPhone camera → tunnel → laptop, replay of recorded MP4s, EmbeddingGemma 2 indexing with near-duplicate skip, the ask page with act / ask / none answer cards and top-5 match thumbnails, the projector dashboard, and memories (checked on an iPhone).
 
-Not done yet: z_min / z_act tuned from the 40-query test set (numbers below are blank), the Gemma 4 double-check (R8, `VERIFY_BACKEND=none` only), moment recall (R13), read-aloud (R14), face blur (R15). Cards for photos older than a day read "N h ago" with no date.
+Not done yet: z_min / z_act tuned from the 40-query test set (numbers below are blank), the Gemma 4 double-check (R8, `VERIFY_BACKEND=none` only), moment recall (R13), read-aloud (R14), face blur (R15).
 
 ## Models
 
 | Model | License | What it does | Used in |
 |---|---|---|---|
 | [EmbeddingGemma 2](https://huggingface.co/google/embeddinggemma-2) (`google/embeddinggemma-2`) | Apache 2.0 | Embeds every frame and every question into one 768-d space | R3, R7 (core) |
-| Gemma 4 E4B (`google/gemma-4-E4B-it`) | TBD (check model card) | Optional double-check of the newest candidates + spot line | R8, only if shipped |
+| Gemma 4 E4B (`google/gemma-4-E4B-it`) | Apache 2.0 | Optional double-check of the newest candidates + spot line | R8, only if shipped |
 | Whisper small (`openai/whisper-small`) | Apache 2.0 | Push-to-talk transcription on the laptop | R10, only if shipped |
 
 ## Test-set numbers
@@ -70,7 +70,23 @@ EmbeddingGemma2 turns every frame and question into a normalized 768-dimensional
 
 ## Ask page and answer card (Varick)
 
-TODO
+The second iPhone opens `/ask`, types a question or holds the mic button, and gets an answer card back. `GET /ask?q=...` always answers 200 within `ASK_TIMEOUT_S` (5 s); any failure comes back as an `error` card instead of a crash.
+
+- **Object from the question** (R6): plain regexes, no model. "Where are my keys?", "where did I leave my mug now", "have you seen my charger" → `keys` / `mug` / `charger`, embedded as "a photo of keys". "When was I at the whiteboard?" is a recall question instead.
+- **Code decides** (R7, R9): the index ranks frames, `decide()` sets the band, and the newest qualifying sighting wins, not the highest score. The card never takes its band from a model's free text.
+
+  | Band | Card | Shows |
+  |---|---|---|
+  | `act` | ✓ FOUND | "Your keys: seen 12 min ago (2:41 PM)." + the frame |
+  | `ask` | ? MAYBE | "Might be these. Seen 12 min ago." + the frame |
+  | `none` | ✕ NOT SEEN | "I haven't seen your passport." No frame |
+  | `error` | ! ERROR | What went wrong + a Try again button |
+
+  Every band has a word and a symbol, never color alone. Older sightings read "3 days ago" and add the date to the clock time.
+- **Top matches**: up to 5 thumbnails of the highest-scoring frames; tap one to swap it into the card, and the answer frame stays one tap away.
+- **Sighting timeline** (R11): "Show older sightings" lists every candidate visit, newest first, on one time strip.
+- **Push-to-talk** (R10): hold the mic, release to send. The clip goes to `POST /ask/voice`, Whisper small transcribes it on the laptop, and the text is asked like a typed question. Audio is held only in memory, never saved.
+- **Dashboard card**: `GET /ask/latest` returns the last answer, and the projector dashboard draws it with the same `card.js`.
 
 ## Privacy
 
