@@ -22,5 +22,5 @@ select = ["E4", "E7", "E9", "F"]  # ruff's old default, pinned: 0.17 widened its
 "remem/contracts.py" = ["I001"]  # verbatim copy of context/contracts.md, import order included
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "spikes/daniel"]
 pythonpath = ["."]

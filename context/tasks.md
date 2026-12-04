@@ -19,7 +19,7 @@ Checked against the code on `main` at `ca8074e` (PR #9) on 2026-12-03. Every bra
 10. [x] **`_verdicts()` turns a finished but empty verifier result into `None`** ([pipeline.py:50](../remem/answer/pipeline.py#L50)), so it looks the same as a timeout. Fix this before R8. · Varick (Daniel flagged it) · Done Dec 3 on `bug-fixes`: `{}` is kept, tests in `tests/test_verdicts.py`
 11. [x] **Replay and the index CLI crash on native Windows.** The `tzdata` package is missing, so `ZoneInfo("America/Los_Angeles")` fails, and 2 of Daniel's tests fail for that reason. It works in WSL. Add `tzdata` to [pyproject.toml](../pyproject.toml) if native Windows should work. · Aziz · Done Dec 4 on `bug-fixes`: `tzdata` in pyproject.toml and the stub-mode install lines; `spikes/daniel` 45/45 on native Windows
 12. [x] **Ruff fails with 9 errors:** 6 in `eval/run_testset.py`, 1 in `remem/index/gemma.py`, 2 in `spikes/daniel`. This is with the ruff version in `.venv`. · Daniel · Done Dec 4 on `bug-fixes`: none were bugs; ruff 0.17 widened its default rules, so `pyproject.toml` now pins the old default (`E4, E7, E9, F`) and `ruff check .` is clean
-13. [ ] **Daniel's 45 tests in `spikes/daniel` never run with a plain `pytest`,** because `testpaths = ["tests"]`. · Aziz
+13. [x] **Daniel's 45 tests in `spikes/daniel` never run with a plain `pytest`,** because `testpaths = ["tests"]`. · Aziz · Done Dec 4 on `bug-fixes`: `testpaths = ["tests", "spikes/daniel"]`; plain `pytest` runs 139 passed, 2 skipped
 
 ## Checks not made yet
 

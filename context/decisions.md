@@ -88,6 +88,7 @@ Each PROPOSED item below is a concrete choice where the spec is silent. Owner sa
 | Dec 3 | User-approved cross-slice edit (Varick's `pipeline.py`): `_verdicts()` returns `{}` when the verifier finishes with no verdicts, instead of `None` | `decide()` reads `{}` as "verified, nothing found" (none band) and `None` as no verifier/timeout (z-only), per Daniel's 16:12 entry and architecture.md's failure table (tasks.md item 10). No runtime change until an R8 backend exists | Aziz |
 | Dec 4 | `tzdata` is a dependency (pyproject.toml, README and setup.md §4 install lines), no platform marker; setup.md §1's spec line for WSL unchanged | Windows has no system time zones, so `ZoneInfo(TZ)` crashed replay, `add-folder --start` and 2 of Daniel's tests (tasks.md item 11). Where the OS has zone data, `zoneinfo` uses that first | Aziz |
 | Dec 4 | Ruff rules pinned in `pyproject.toml`: `select = ["E4", "E7", "E9", "F"]` (ruff's old default) | ruff 0.17 widened its defaults and flagged 9 non-bugs (unused `noqa: E402`, deliberate `except Exception`, joined f-strings, two style nits) in Daniel's files (tasks.md item 12). Pinning keeps lint the same on every ruff version and needs no code edits | Aziz |
+| Dec 4 | pytest `testpaths = ["tests", "spikes/daniel"]`; Daniel's test files stay where they are | A plain `pytest` (and setup.md's `ruff check . && pytest -q`) skipped Daniel's 45 tests (tasks.md item 13). Both folders run together cleanly in either order; moving the files would touch Daniel's slice for the same result | Aziz |
 
 ## Log — Daniel
 
