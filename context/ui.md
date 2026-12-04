@@ -7,7 +7,7 @@ Owners: ask page + answer card + `card.js`/`card.css` = Varick (R6, R9, R10, R11
 - **Never color alone.** Every band has a word + a symbol + a color. Projector and colorblind judges must read it.
 - Static HTML/JS served by FastAPI, no build step, no framework, no CDN (venue Wi-Fi; nothing leaves the laptop).
 - Poll every 1 s where live data is needed (quick tunnels don't support Server-Sent Events).
-- Times: show "N min ago · 2:41 PM". `ago_s` comes from the server; clock time = `new Date(ts*1000).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})`.
+- Times: show "N min ago · 2:41 PM". `ago_s` comes from the server; clock time = `new Date(ts*1000).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})`. A frame from another day (Memories photos) gets its date: "Dec 2, 2:41 PM", and "Dec 2, 2025, 2:41 PM" for another year.
 - Dev without a server: `ask.html?fixture=act|ask|none|recall|error` loads `tests/fixtures/answer_<x>.json` (PROPOSED; served via `/static` copy or a dev route — Varick decides).
 
 ## Band styling — PROPOSED colors
@@ -59,7 +59,7 @@ Input: `<input type="text" enterkeyhint="search" autocomplete="off">`; Enter sub
 | recall (R13) | `You were at the {X} {start}–{end}.` + strip of 3–5 frames |
 | error | `Something went wrong. Try again.` |
 
-"N min ago" rules (PROPOSED): < 60 s → "just now"; < 60 min → "N min ago"; else "N h M min ago".
+"N min ago" rules (PROPOSED): < 60 s → "just now"; < 60 min → "N min ago"; < 24 h → "N h M min ago"; else "1 day ago" / "N days ago".
 
 ### Sighting timeline (R11) and recall strip (R13)
 - Timeline: horizontal strip from first frame to now; one tick per `sightings[]` visit; newest tick labelled; tap a tick → thumbnail + clock time. Row 5 fallback when R13 is cut.

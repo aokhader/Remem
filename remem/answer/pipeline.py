@@ -46,8 +46,8 @@ def _verdicts(hits: list[SearchHit], obj: str, timings: dict[str, float]) -> dic
         return None
     finally:
         timings["verify"] = _ms(start)
-    verdicts = {h.frame_id: v for h, v in zip(newest, results, strict=False) if v is not None}
-    return verdicts or None
+    # Keep {}: decide() reads it as "verified, nothing found" (none); None means no verifier/timeout (z-only).
+    return {h.frame_id: v for h, v in zip(newest, results, strict=False) if v is not None}
 
 
 def _answer(q: str, asked_ts: float) -> Answer:

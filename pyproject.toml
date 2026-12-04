@@ -5,7 +5,7 @@ description = "Where are my keys? The last frame your glasses saw them in, index
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.11"
-dependencies = ["fastapi", "uvicorn", "numpy", "pillow"]  # stub mode (setup.md §4)
+dependencies = ["fastapi", "uvicorn", "numpy", "pillow", "tzdata"]  # stub mode (setup.md §4); tzdata: Windows has no system zones
 
 [project.optional-dependencies]
 gpu = ["sentence-transformers", "transformers", "accelerate", "torchcodec"]  # demo laptop (setup.md §1)
@@ -15,9 +15,12 @@ dev = ["ruff", "pytest"]
 line-length = 120
 target-version = "py311"
 
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]  # ruff's old default, pinned: 0.17 widened its defaults and the code predates that
+
 [tool.ruff.lint.per-file-ignores]
 "remem/contracts.py" = ["I001"]  # verbatim copy of context/contracts.md, import order included
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "spikes/daniel"]
 pythonpath = ["."]
