@@ -49,11 +49,18 @@ Not done yet: z_min / z_act tuned from the 40-query test set (numbers below are 
 
 ## Capture, transport, ingest (Aziz)
 
-Three ways frames get in, all into the same JPEG-on-disk + SQLite store and one ingest queue that feeds the index:
+Four ways frames get in, all into the same JPEG-on-disk + SQLite store and one ingest queue that feeds the index:
 
 - **Live** (`/camera` → `POST /frames`): the rear camera sends a 640 px JPEG 5 times a second (trial; spec says 3), one request in flight. Stamped with the laptop's receive time. When the queue is full the oldest queued frame is dropped and counted, never the newest.
 - **Replay** (`POST /replay`): ffmpeg pulls 3 frames/s from an MP4 in `data/videos/`, stamped from the recording's start clock. Never drops.
 - **Memories** (`/memories` → `POST /memories`): pick photos from the iPhone's library. Each photo is shrunk to 1280 px and dated by its EXIF capture time (else the file time), so "where are my keys" can answer with a photo from last week. Newest still wins: a live sighting beats an older photo.
+- **Stream bridge** (`python -m remem.capture.stream_bridge <src>`): for real glasses. ffmpeg on the laptop listens for an SRT or RTMP push, takes 3 frames/s at 640 px, and POSTs each one to `/frames`, exactly like the camera page. The server needs no change.
+
+  ```bash
+  python -m remem.capture.stream_bridge "srt://0.0.0.0:9000?mode=listener"   # or rtmp://0.0.0.0:1935/live/glasses
+  ```
+
+  Point the glasses (Mentra Live's `startStream`) or any phone streaming app at `srt://<laptop-ip>:9000`. A video file in place of the URL plays in real time, as a dry run without glasses. Expect ~6–8 s of ffmpeg probing before the first frame, then a steady 3/s. Ray-Ban Meta glasses need a companion phone app built on Meta's Wearables Device Access Toolkit that POSTs to `/frames` the same way; that app isn't built yet.
 
 `GET /status` feeds the dashboard counters (received, dropped, queue depth, ingest lag → LIVE / STALLED / REPLAYING).
 

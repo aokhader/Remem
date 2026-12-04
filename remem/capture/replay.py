@@ -11,8 +11,8 @@ import time
 from collections.abc import Iterator
 from datetime import datetime
 from datetime import time as dtime
+from io import BufferedReader
 from pathlib import Path
-from typing import IO
 from zoneinfo import ZoneInfo
 
 from remem import config
@@ -44,31 +44,37 @@ def _seconds(path: Path) -> int:
         raise ValueError(f"not a readable video: {path.name}") from None
 
 
-def _jpegs(stream: IO[bytes]) -> Iterator[bytes]:
+def _jpegs(stream: BufferedReader) -> Iterator[bytes]:
     """Split ffmpeg's MJPEG pipe on the EOI marker (FF D9 can't occur inside the scan: 0xFF data bytes are stuffed)."""
     buf = b""
-    for chunk in iter(lambda: stream.read(1 << 16), b""):
+    for chunk in iter(lambda: stream.read1(1 << 16), b""):  # read1: hand over each frame now, not per full 64 KB
         buf += chunk
         while (end := buf.find(b"\xff\xd9")) >= 0:
             yield buf[: end + 2]
             buf = buf[end + 2:]
 
 
-def _run(job: ReplayJob, path: Path, t0: float) -> None:
-    cmd = ["ffmpeg", "-v", "error", "-i", str(path), "-an", "-vf", f"fps={FPS},scale=640:-2",
+def decode(src: str, *opts: str, stderr: int | None = subprocess.PIPE) -> Iterator[bytes]:
+    """FPS JPEGs, 640 px wide, from any ffmpeg input (file, srt://, rtmp://). `opts` go before `-i`.
+    RuntimeError on a non-zero exit, with ffmpeg's stderr tail when it is piped."""
+    cmd = ["ffmpeg", "-v", "error", *opts, "-i", src, "-an", "-vf", f"fps={FPS},scale=640:-2",
            "-f", "image2pipe", "-c:v", "mjpeg", "-q:v", "4", "-"]
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=stderr) as p:
+        yield from _jpegs(p.stdout)
+        err = p.stderr.read().decode(errors="replace").strip() if p.stderr else ""
+    if p.returncode:
+        raise RuntimeError(f"ffmpeg exit {p.returncode}: {err[-300:]}")
+
+
+def _run(job: ReplayJob, path: Path, t0: float) -> None:
     wall0 = time.monotonic()
     try:
-        with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as p:
-            for jpeg in _jpegs(p.stdout):
-                if job.speed > 0:  # 1 = real time (demo fallback); 0 = as fast as the index keeps up
-                    time.sleep(max(0.0, wall0 + job.frames_done / FPS / job.speed - time.monotonic()))
-                rec = store.save(Frame(jpeg=jpeg, client_ts=None, source="replay"), ts=t0 + job.frames_done / FPS)
-                queue.put(rec, block=True)
-                job.frames_done += 1
-            err = p.stderr.read().decode(errors="replace").strip()
-        if p.returncode:
-            raise RuntimeError(f"ffmpeg exit {p.returncode}: {err[-300:]}")
+        for jpeg in decode(str(path)):
+            if job.speed > 0:  # 1 = real time (demo fallback); 0 = as fast as the index keeps up
+                time.sleep(max(0.0, wall0 + job.frames_done / FPS / job.speed - time.monotonic()))
+            rec = store.save(Frame(jpeg=jpeg, client_ts=None, source="replay"), ts=t0 + job.frames_done / FPS)
+            queue.put(rec, block=True)
+            job.frames_done += 1
         job.frames_total, job.state = job.frames_done, "done"
         log.info("replay %d done: %d frames from %s", job.id, job.frames_done, path.name)
     except Exception as e:  # surface on /status + dashboard instead of a silently dead thread
