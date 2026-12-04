@@ -8,9 +8,9 @@ T06,have you seen my sunglasses,sunglasses,,act
 T07,where is my water bottle,water bottle,,act
 T08,where's my water bottle,water bottle,,act
 T09,have you seen my water bottle,water bottle,,act
-T10,where is my wallet,wallet,,act
-T11,where did I put my wallet,wallet,,act
-T12,have you seen my wallet,wallet,,act
+T10,where is my wallet,wallet,16:29:50-end,act
+T11,where did I put my wallet,wallet,16:29:50-end,act
+T12,have you seen my wallet,wallet,16:29:50-end,act
 T13,where is my earbuds case,earbuds case,,act
 T14,where are my earbuds,earbuds case,,act
 T15,where did I leave my earbuds case,earbuds case,,act
@@ -35,7 +35,7 @@ T33,where is my water bottle now,water bottle,,act
 T34,where are my sunglasses now,sunglasses,,act
 T35,where is my mug now,mug,,act
 T36,where's my water bottle now,water bottle,,act
-T37,when was I at the whiteboard,whiteboard,,act
-T38,when was I by the whiteboard,whiteboard,,act
-T39,when was I at the door,door,,act
+T37,when was I at the whiteboard,whiteboard,16:35:01-16:35:07,act
+T38,when was I by the whiteboard,whiteboard,16:35:01-16:35:07,act
+T39,when was I at the door,door,16:31:36-16:31:58,act
 T40,when was I at the window,window,,act
