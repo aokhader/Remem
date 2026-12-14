@@ -174,6 +174,7 @@ def http_eval(cases: list[Case], expected: dict[str, tuple[float, float] | None]
     return {
         "mode": "HTTP localhost (excludes tunnel)", "server_backend": status.get("index", {}).get("backend"),
         "frames_indexed": status.get("index", {}).get("frames_indexed"),
+        "z_min": status.get("z_min"), "z_act": status.get("z_act"),
         "accuracy": sum(by_id[c.id]["correct"] is True for c in present) / len(present) if present and complete else None,
         "present_n": len(present), "present_scored": sum(by_id[c.id]["correct"] is not None for c in present),
         "false_found": sum(by_id[c.id]["correct"] is not True for c in never), "never_n": len(never),
@@ -280,8 +281,8 @@ def write_summary(path: Path, result: dict, cases: list[Case], dataset: Path, da
     if "chosen" in result:
         lines += ["Sweep recommendation: `" + json.dumps(result["chosen"]) + "`.",
                   "No environment files were changed. If retention is infeasible, never-seen → None takes priority.", ""]
-    lines += [f"This script's thresholds: Z_MIN={config.Z_MIN}, Z_ACT={config.Z_ACT}. An HTTP run uses the server's own, "
-              "which /status doesn't report: start both from the same checkout and environment.",
+    lines += [f"Thresholds in use: Z_MIN={result.get('z_min', config.Z_MIN)}, Z_ACT={result.get('z_act', config.Z_ACT)}"
+              + (" (from the server's /status)." if "z_min" in result else "."),
               f"Present scored: {result.get('present_scored', 'not an HTTP run')}; "
               f"request/answer errors: {result.get('errors', 'not an HTTP run')}.",
               f"Recall: {result.get('recall_correct', 0)} correct / {result.get('recall_scored', 0)} scored, separately.",

@@ -47,7 +47,7 @@ Not done yet: z_act (still the starting value, 5), the Gemma 4 double-check (R8,
 |---|---|
 | Latest-sighting accuracy (28 present queries) | 82% (23/28) |
 | False-found count (8 never-seen queries, target 0) | 1 |
-| Median seconds per answer (localhost, excludes tunnel) | 0.06 |
+| Median seconds per answer (localhost, excludes tunnel) | 0.08 (0.06–0.08 over three runs) |
 
 Measured Dec 13 on six clips (672 frames). The 5 misses are all the water bottle: its new spot was filmed 2 s after the old one, so both merged into one visit and the card showed the old one. The false find is "passport", answered with a wallet that has PASSPORT embossed on its cover. z_min was chosen on these same 40 queries, so expect somewhat lower numbers on a new day.
 
@@ -66,7 +66,7 @@ Four ways frames get in, all into the same JPEG-on-disk + SQLite store and one i
 
   Point the glasses (Mentra Live's `startStream`) or any phone streaming app at `srt://<laptop-ip>:9000`. A video file in place of the URL plays in real time, as a dry run without glasses. Expect ~6–8 s of ffmpeg probing before the first frame, then a steady 3/s. Ray-Ban Meta glasses need a companion phone app built on Meta's Wearables Device Access Toolkit that POSTs to `/frames` the same way; that app isn't built yet.
 
-`GET /status` feeds the dashboard counters (received, dropped, queue depth, ingest lag → LIVE / STALLED / REPLAYING).
+`GET /status` feeds the dashboard counters (received, dropped, queue depth, ingest lag → LIVE / STALLED / REPLAYING). It also reports the `z_min` and `z_act` the server is running with.
 
 ## Index and retrieval (Daniel)
 

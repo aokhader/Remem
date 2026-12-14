@@ -102,3 +102,5 @@ class StatusSnapshot(BaseModel): # Aziz GET /status (dashboard, R12)
     queue_depth: int
     index: IndexStats
     replay: ReplayJob | None
+    z_min: float                 # R7 cutoffs this server runs with (debugging, eval)
+    z_act: float

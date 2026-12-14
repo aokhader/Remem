@@ -1,6 +1,6 @@
 # Evaluation results
 
-Run: 2026-12-13T18:38:31-08:00
+Run: 2026-12-13T22:13:29-08:00
 Dataset: `eval/test_set.csv` (40 queries); recording date: 2026-12-13; TZ: America/Los_Angeles.
 Mode: HTTP localhost (excludes tunnel). Backend: gemma.
 
@@ -8,9 +8,9 @@ Mode: HTTP localhost (excludes tunnel). Backend: gemma.
 |---|---|
 | Latest-sighting accuracy (28 present queries) | 100.0% |
 | False-found count (8 never-seen queries) | 1 |
-| Median seconds per answer (localhost, excludes tunnel) | 0.0619 s |
+| Median seconds per answer (localhost, excludes tunnel) | 0.0764 s |
 
-This script's thresholds: Z_MIN=4.5, Z_ACT=5.0. An HTTP run uses the server's own, which /status doesn't report: start both from the same checkout and environment.
+Thresholds in use: Z_MIN=4.5, Z_ACT=5.0 (from the server's /status).
 Present scored: 28; request/answer errors: 0.
 Recall: 0 correct / 4 scored, separately.
 Accuracy uses visit-window overlap. Visually review all 28 returned frames: an in-window frame

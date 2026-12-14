@@ -110,6 +110,8 @@ class StatusSnapshot(BaseModel): # Aziz GET /status (dashboard, R12)
     queue_depth: int
     index: IndexStats
     replay: ReplayJob | None
+    z_min: float                 # R7 cutoffs this server runs with (debugging, eval)
+    z_act: float
 ```
 
 ## JSDoc mirror (`static/card.js` top; static pages have no build step)
@@ -121,7 +123,7 @@ class StatusSnapshot(BaseModel): # Aziz GET /status (dashboard, R12)
 /** @typedef {{q:string, kind:"find"|"recall", object:string, band:Band, message:string, hit:?SearchHit, frame_url:?string, ago_s:?number, spot:?string, sightings:SearchHit[], moments:Moment[], asked_ts:number, timings_ms:Object<string,number>, error:?string}} Answer */
 /** @typedef {{backend:"stub"|"gemma", dtype:string, frames_indexed:number, frames_dup:number, frames_failed:number, last_indexed_ts:?number, embed_ms_p50:?number}} IndexStats */
 /** @typedef {{id:number, video:string, start_clock:string, speed:number, state:"queued"|"running"|"done"|"failed", frames_total:?number, frames_done:number, error:?string}} ReplayJob */
-/** @typedef {{now:number, mode:"idle"|"streaming"|"stalled"|"replaying", frames_received:number, frames_dropped:number, last_frame_id:?number, last_frame_ts:?number, ingest_lag_s:?number, queue_depth:number, index:IndexStats, replay:?ReplayJob}} StatusSnapshot */
+/** @typedef {{now:number, mode:"idle"|"streaming"|"stalled"|"replaying", frames_received:number, frames_dropped:number, last_frame_id:?number, last_frame_ts:?number, ingest_lag_s:?number, queue_depth:number, index:IndexStats, replay:?ReplayJob, z_min:number, z_act:number}} StatusSnapshot */
 ```
 
 ## Functions each slice exposes — and exactly what the stub returns

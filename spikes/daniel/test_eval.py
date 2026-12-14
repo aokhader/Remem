@@ -85,7 +85,8 @@ def test_http_aggregation_preserves_draft_and_errors(tmp_path: Path, monkeypatch
 
     def response(base: str, path: str, timeout: float) -> dict:
         if path == "/status":
-            return {"frames_received": 0, "last_frame_ts": None, "index": {"backend": "stub"}}
+            return {"frames_received": 0, "last_frame_ts": None, "index": {"backend": "stub"},
+                    "z_min": 4.25, "z_act": 6.5}
         if "passport" in path:
             raise TimeoutError("fixture timeout")
         return answer().model_dump()
@@ -96,6 +97,8 @@ def test_http_aggregation_preserves_draft_and_errors(tmp_path: Path, monkeypatch
     assert result["accuracy"] is None
     assert result["false_found"] == 1 and result["errors"] == 1
     assert result["median_s"] >= 0
+    runner.write_summary(tmp_path / "summary.md", result, cases, Path("fixture.csv"), date(2026, 12, 13))
+    assert "Z_MIN=4.25, Z_ACT=6.5 (from the server" in (tmp_path / "summary.md").read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("frames,last_ts,same", [(2, 20.0, True), (3, 20.0, False), (2, 99.0, False), (0, None, False)])
