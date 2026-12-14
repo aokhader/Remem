@@ -41,7 +41,7 @@ Not done yet: z_act (still the starting value, 5), the Gemma 4 double-check (R8,
 
 ## Test-set numbers
 
-40 scripted queries on the recorded day; filled from `eval/results/summary.md`.
+40 scripted queries on the recorded day; accuracy from the frame-by-frame review in [eval/review-dec13.md](eval/review-dec13.md), the rest from `eval/results/summary.md`.
 
 | Metric | Value |
 |---|---|

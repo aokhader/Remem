@@ -65,7 +65,7 @@ T37,when was I at the whiteboard,whiteboard,14:47:00-14:49:30,act
    - **z_min** = keeps the true frame in C for **≥ 90% of present queries** while **every never-seen query lands in None**.
    - If both can't hold, never-seen → None wins (false-found target is 0). Log it in `decisions.md`. (PROPOSED tie-break)
    - Expect z_min to rise: with ~1,800 frames, even pure noise puts a few frames above z = 3.
-4. Write `Z_MIN`, `Z_ACT` to `.env`, restart, run `python eval/run_testset.py` end to end over HTTP on localhost. Look at the 28 answer frames once: a frame inside the window that doesn't show the object is still wrong.
+4. Write `Z_MIN`, `Z_ACT` to `.env`, restart, run `python eval/run_testset.py --base-url http://127.0.0.1:8001` (the `remem-gpu` server; same `REMEM_DATA_DIR`) end to end over HTTP on localhost. Look at the 28 answer frames once: a frame inside the window that doesn't show the object is still wrong. Write the verdicts to `eval/review-dec13.md`, not `summary.md`: every run overwrites that one.
 5. Same for `CONF_ACT`/`CONF_ASK` (0.8/0.5) only if R8 ships.
 
 **README numbers** (Daniel writes `eval/results/summary.md`; R16):

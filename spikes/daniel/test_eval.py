@@ -1,5 +1,6 @@
 """Evaluation correctness checks using explicit synthetic fixtures, never demo metrics."""
 
+import sqlite3
 from datetime import date
 from pathlib import Path
 
@@ -84,16 +85,33 @@ def test_http_aggregation_preserves_draft_and_errors(tmp_path: Path, monkeypatch
 
     def response(base: str, path: str, timeout: float) -> dict:
         if path == "/status":
-            return {"index": {"backend": "stub"}}
+            return {"frames_received": 0, "last_frame_ts": None, "index": {"backend": "stub"}}
         if "passport" in path:
             raise TimeoutError("fixture timeout")
         return answer().model_dump()
 
+    monkeypatch.setattr(config, "DATA_DIR", tmp_path)
     monkeypatch.setattr(runner, "get_json", response)
     result = runner.http_eval(cases, {"T01": None, "T25": None}, "http://localhost:8001", tmp_path / "answers.json")
     assert result["accuracy"] is None
     assert result["false_found"] == 1 and result["errors"] == 1
     assert result["median_s"] >= 0
+
+
+@pytest.mark.parametrize("frames,last_ts,same", [(2, 20.0, True), (3, 20.0, False), (2, 99.0, False), (0, None, False)])
+def test_http_run_needs_the_same_recording(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+                                           frames: int, last_ts: float | None, same: bool) -> None:
+    monkeypatch.setattr(config, "DATA_DIR", tmp_path)
+    with sqlite3.connect(tmp_path / "remem.db") as conn:
+        conn.execute("CREATE TABLE frames (id INTEGER PRIMARY KEY, ts REAL)")
+        conn.executemany("INSERT INTO frames (ts) VALUES (?)", [(30.0,), (20.0,)])  # last by id, like /status
+    status = {"frames_received": frames, "last_frame_ts": last_ts, "index": {}}
+    monkeypatch.setattr(runner, "get_json", lambda *args: status)
+    if same:
+        runner.check_same_recording(status)
+    else:
+        with pytest.raises(ValueError, match="different recording"):
+            runner.http_eval([case()], {"T01": (0, 1)}, "http://localhost:8001", tmp_path / "answers.json")
 
 
 def test_sweep_uses_each_query_once_and_logs_candidates(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -117,6 +117,19 @@ def recording_context(day_arg: str | None, end_arg: str | None) -> tuple[date, f
     return day, last
 
 
+def check_same_recording(status: dict) -> None:
+    """Expected windows come from the local DATA_DIR, so the server must be serving those same frames."""
+    db = config.DATA_DIR / "remem.db"
+    local = (0, None)
+    if db.is_file():
+        with sqlite3.connect(f"{db.as_uri()}?mode=ro", uri=True) as conn:
+            local = conn.execute("SELECT COUNT(*), (SELECT ts FROM frames ORDER BY id DESC LIMIT 1) FROM frames").fetchone()
+    server = (status.get("frames_received"), status.get("last_frame_ts"))
+    if server != local:
+        raise ValueError(f"Server has a different recording than {config.DATA_DIR}: frames, last ts = {server}, "
+                         f"local {local}. Check --base-url and REMEM_DATA_DIR")
+
+
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, req: Request, fp: object, code: int, msg: str,
                          headers: object, newurl: str) -> None:
@@ -136,6 +149,7 @@ def get_json(base_url: str, path: str, timeout: float) -> dict:
 def http_eval(cases: list[Case], expected: dict[str, tuple[float, float] | None],
               base_url: str, output: Path) -> dict:
     status = get_json(base_url, "/status", config.ASK_TIMEOUT_S + 1)
+    check_same_recording(status)
     rows = []
     for case in cases:
         started = perf_counter()
@@ -266,7 +280,8 @@ def write_summary(path: Path, result: dict, cases: list[Case], dataset: Path, da
     if "chosen" in result:
         lines += ["Sweep recommendation: `" + json.dumps(result["chosen"]) + "`.",
                   "No environment files were changed. If retention is infeasible, never-seen → None takes priority.", ""]
-    lines += [f"Current thresholds: Z_MIN={config.Z_MIN}, Z_ACT={config.Z_ACT} (not evidence of tuning).",
+    lines += [f"This script's thresholds: Z_MIN={config.Z_MIN}, Z_ACT={config.Z_ACT}. An HTTP run uses the server's own, "
+              "which /status doesn't report: start both from the same checkout and environment.",
               f"Present scored: {result.get('present_scored', 'not an HTTP run')}; "
               f"request/answer errors: {result.get('errors', 'not an HTTP run')}.",
               f"Recall: {result.get('recall_correct', 0)} correct / {result.get('recall_scored', 0)} scored, separately.",
@@ -293,7 +308,7 @@ def main() -> int:
     output = args.summary.parent / ("sweep.json" if args.sweep else "answers.json")
     try:
         result = sweep(cases, expected, output) if args.sweep else http_eval(cases, expected, args.base_url, output)
-    except (ValueError, OSError, RuntimeError) as exc:
+    except (ValueError, OSError, RuntimeError, sqlite3.Error) as exc:
         result = {"mode": "in-process sweep" if args.sweep else "HTTP localhost", "blocked": str(exc),
                   "accuracy": None, "false_found": None, "median_s": None,
                   "present_n": sum(c.kind == "find" and c.window.upper() != "NONE" for c in cases),

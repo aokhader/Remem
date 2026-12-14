@@ -95,8 +95,9 @@ $env:REMEM_INDEX='gemma'
 $env:REMEM_DATA_DIR='data/replay-day1'
 spikes/daniel/.venv/Scripts/python eval/run_testset.py --sweep
 
-# After applying recommended thresholds and restarting the local server:
-spikes/daniel/.venv/Scripts/python eval/run_testset.py --base-url http://127.0.0.1:8000
+# After applying recommended thresholds and restarting the server on the same DATA_DIR
+# (`remem-gpu` in .claude/launch.json serves data/replay-day1 on port 8001):
+spikes/daniel/.venv/Scripts/python eval/run_testset.py --base-url http://127.0.0.1:8001
 ```
 
 The sweep embeds each find query once, writes local `eval/results/sweep.candidates.jsonl`
@@ -108,10 +109,11 @@ zero false-found takes priority and the shortfall is reported. No `.env` is chan
 `--date YYYY-MM-DD` specifies the recording's local date; otherwise it is inferred
 from replay timestamps in the configured database. `HH:MM:SS-end` windows use the
 last replay timestamp, or `--recording-end HH:MM:SS` / epoch seconds. Use the same
-DATA_DIR as the server. Missing windows stay unscored and make latest-sighting
+DATA_DIR as the server: an HTTP run stops if the frame count or last timestamp differs. Missing windows stay unscored and make latest-sighting
 accuracy pending. Recall is scored separately. Errors count against never-seen
 and present results; median HTTP time includes failures/timeouts, reported separately.
 Review the 28 answer frames visually after the automated window check.
 
-The summary is written to `eval/results/summary.md`; JSON details stay ignored.
+Every run overwrites `eval/results/summary.md`, so write the visual review to its own
+file (`eval/review-dec13.md`). JSON details stay ignored.
 Use `--summary` for diagnostic reports. An incomplete/blocked run exits 2.
