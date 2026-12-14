@@ -23,11 +23,13 @@ Demo laptop (WSL2 + NVIDIA GPU), the cloudflared tunnel and the phones: [context
 | `https://<tunnel>/ask` | Ask page (second iPhone) |
 | `https://<tunnel>/memories` | Add camera-roll photos so `/ask` searches them too |
 
-## State (Oct 25, 6:30 PM)
+## State (Dec 13)
 
 Working end to end on the demo laptop: live iPhone camera → tunnel → laptop, replay of recorded MP4s, EmbeddingGemma 2 indexing with near-duplicate skip, the ask page with act / ask / none answer cards and top-5 match thumbnails, the projector dashboard, and memories (checked on an iPhone).
 
-Not done yet: z_min / z_act tuned from the 40-query test set (numbers below are blank), the Gemma 4 double-check (R8, `VERIFY_BACKEND=none` only), moment recall (R13), read-aloud (R14), face blur (R15).
+z_min is tuned to 4.5 from the 40-query test set (numbers below).
+
+Not done yet: z_act (still the starting value, 5), the Gemma 4 double-check (R8, `VERIFY_BACKEND=none` only), moment recall (R13), read-aloud (R14), face blur (R15).
 
 ## Models
 
@@ -43,9 +45,11 @@ Not done yet: z_min / z_act tuned from the 40-query test set (numbers below are 
 
 | Metric | Value |
 |---|---|
-| Latest-sighting accuracy (28 present queries) | — |
-| False-found count (8 never-seen queries, target 0) | — |
-| Median seconds per answer (localhost, excludes tunnel) | — |
+| Latest-sighting accuracy (28 present queries) | 82% (23/28) |
+| False-found count (8 never-seen queries, target 0) | 1 |
+| Median seconds per answer (localhost, excludes tunnel) | 0.06 |
+
+Measured Dec 13 on six clips (672 frames). The 5 misses are all the water bottle: its new spot was filmed 2 s after the old one, so both merged into one visit and the card showed the old one. The false find is "passport", answered with a wallet that has PASSPORT embossed on its cover. z_min was chosen on these same 40 queries, so expect somewhat lower numbers on a new day.
 
 ## Capture, transport, ingest (Aziz)
 
@@ -66,7 +70,7 @@ Four ways frames get in, all into the same JPEG-on-disk + SQLite store and one i
 
 ## Index and retrieval (Daniel)
 
-EmbeddingGemma2 turns every frame and question into a normalized 768-dimensional embedding stored in SQLite. Every user query triggers a search over the frame embeddings, retrieving the top k frames with cosine similarities at least 3 normal standard deviations above the median similarity. Nearby matching frames are merged into visits and the system returns the newest qualifying sighting. Near-duplicate frames that are next to each-other are detected and thrown away, reducing vector storage and search work across batches and restarts while preserving capture timestamps.
+EmbeddingGemma2 turns every frame and question into a normalized 768-dimensional embedding stored in SQLite. Every user query triggers a search over the frame embeddings, retrieving the top k frames with cosine similarities at least 4.5 normal standard deviations above the median similarity. Nearby matching frames are merged into visits and the system returns the newest qualifying sighting. Near-duplicate frames that are next to each-other are detected and thrown away, reducing vector storage and search work across batches and restarts while preserving capture timestamps.
 
 ## Ask page and answer card (Varick)
 

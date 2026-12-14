@@ -43,6 +43,7 @@ water bottle,chair next to the projector,14:58:15,move,
 | T33–T36 | 4 | asked after a move ("…now"); 3 moved props + 1 second phrasing | new spot's window, `act` |
 | T37–T40 | 4 | moment recall ("when was I at …") | stretch window, `act` |
 
+- **As recorded Dec 13** (`all-props.mp4`, `props-2.mp4`, `props-2-end.mp4`): glasses instead of sunglasses, cup instead of mug, "parking lot" for T40, and "hair dryer" for umbrella in T26 (a patio umbrella is on camera). Find windows are exact visible times from contact sheets, not `-end`. T34 (glasses) and T35 (cup) weren't moved, so only T33 and T36 ask after a move.
 - All 40 run **after the whole day has replayed**, so a moved prop's present queries also expect its newest spot.
 - Phrasings must exercise R6's regex: "where are my X", "where is my X", "have you seen my X", "where did I leave my X", "where's my X", "when was I at the X".
 - Varick drafts all 40 rows with windows blank by 3:45, fills windows from `ground_truth.csv` right after S1.

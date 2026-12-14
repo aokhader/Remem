@@ -1,41 +1,38 @@
 # Evaluation results
 
-Run: 2026-10-25T16:12:44-07:00
-Dataset: `C:\Users\danie\Documents\1_Projects\Remem\eval\test_set.csv` (40 queries); recording date: 2026-10-25; TZ: America/Los_Angeles.
-Mode: in-process sweep. Backend: gemma.
+Run: 2026-12-13T17:07:42-08:00
+Dataset: `eval/test_set.csv` (40 queries); recording date: 2026-12-13; TZ: America/Los_Angeles.
+Mode: HTTP localhost (excludes tunnel). Backend: gemma, bf16, RTX 2000 Ada Laptop.
+Day: wallet.mov, daily.mp4, whiteboard.mp4, all-props.mp4, props-2.mp4, props-2-end.mp4 replayed in that
+order into a fresh `data/replay-day1`: 672 frames, 571 embedded, 101 duplicates, 0 failed, 0 dropped.
 
 | README metric | Measured value |
 |---|---|
-| Latest-sighting accuracy (28 present queries) | Pending — not measured |
-| False-found count (8 never-seen queries) | Pending — not measured |
-| Median seconds per answer (localhost, excludes tunnel) | Pending — requires HTTP run |
+| Latest-sighting accuracy (28 present queries) | 82.1% (23/28) by returned frame; the script's visit-window overlap gives 100% |
+| False-found count (8 never-seen queries) | 1 |
+| Median seconds per answer (localhost, excludes tunnel) | 0.0587 s (first query after a restart: 0.55 s) |
 
-Blocked: Sweep needs filled present windows and never-seen queries; draft windows are blank
+Thresholds: Z_MIN=4.5, Z_ACT=5 (starting value, not tuned). With all 40 queries the sweep finds no valid
+pair, because passport fails at every cutoff; without T25 it picks Z_MIN=4.5 and Z_ACT=4.5. Request/answer errors: 0.
+Recall: 0 correct / 4 scored, separately: `recall()` still returns nothing (R13 isn't built).
 
-Current thresholds: Z_MIN=3.0, Z_ACT=5.0 (not evidence of tuning).
-Present scored: not an HTTP run; request/answer errors: not an HTTP run.
-Recall: 0 correct / 0 scored, separately.
-Accuracy uses visit-window overlap. Visually review all 28 returned frames: an in-window frame
-that does not show the object is still wrong. Timing includes transport failures/timeouts;
-those are counted as errors and never-seen errors count as false-found.
-Details (local, ignored): `none`.
+## Review of the 28 returned frames
 
-## Implementation verification (not final README numbers)
+| Queries | Returned frame | Verdict |
+|---|---|---|
+| T01-T03 keys | 586, second table | right (T01, T03 as MAYBE, z 4.68) |
+| T04-T06, T34 glasses | 651 | right |
+| T07-T09, T33, T36 water bottle | 626, **old spot** on the table | **wrong**: it was on the yellow chair 2 s later, and the two spots merged into one visit |
+| T10-T12 wallet | 669, newest spot | right |
+| T13-T15 earbuds case | 569, at the frame's left edge | right (T13, T15 as MAYBE, z 4.90) |
+| T16-T18 charger | 565, newest spot | right |
+| T19-T21 notebook | 617, newest spot | right |
+| T22-T24, T35 cup | 572 | right |
 
-- 117 checks pass: 20 decision-table cases, 61 extraction checks, 19 backend checks,
-  and 17 evaluator checks. Ruff and Git diff checks pass.
-- Real localhost:8001 HTTP diagnostic ran all 40 draft queries against the cached
-  Gemma backend and existing three-photo database: zero request/answer errors.
-  Eight never-seen queries returned none; median request time was 0.031681 s.
-  **These are diagnostic observations only:** MIN_FRAMES=30 blocked find retrieval
-  on three frames, so no query embedding was performed. They are not demo accuracy,
-  false-found, or latency claims for the recorded day.
-- Full synthetic sweep regression covers query caching, z >= 1.5 candidate logging,
-  production visit merging, and threshold selection. Synthetic values are test
-  fixtures, not recorded observations or final thresholds.
-- Final metrics require the real replayed recording, filled present/recall windows,
-  a completed sweep, and a fresh HTTP run against that database. Z_MIN=3/Z_ACT=5
-  remain placeholders; no .env or dataset windows were changed.
+False find: T25 passport returns frame 672 at z 9.72, the wallet with PASSPORT embossed on its cover.
+No cutoff can reject it. The other 7 never-seen queries return none (highest: hair dryer, z 4.38).
+
+Z_MIN was chosen on these same queries, and the margin is thin (4.38 wrong vs 4.68 right),
+so these numbers are optimistic for a new recording.
 
 Commands and input descriptions: `remem/index/README.md` and `context/data.md`.
-The optional R8 decision path has pure fixture tests; no R8 model was loaded.

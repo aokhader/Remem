@@ -4,11 +4,11 @@ Checked against the code on `main` at `ca8074e` (PR #9) on 2026-12-03. Every bra
 
 ## Must items, not finished
 
-1. [ ] **Record the test-set props.** 25 of the 28 find queries in [test_set.csv](../eval/test_set.csv) ask about objects that appear in no recording: water bottle, sunglasses, mug, notebook, keys, earbuds case and charger. [ground_truth.csv](../eval/ground_truth.csv) only covers the wallet, backpack, doors, whiteboard and campus landmarks. Items 2–5 can't happen until this is done. · Aziz
-2. [ ] **Fill `expected_window`** for all 40 rows of `test_set.csv` from `ground_truth.csv`. · Varick · Dec 4 on `item-completion`: 14 of 40 filled (wallet T10–T12 `16:29:50-end`, whiteboard T37–T38, door T39 at its later stretch, 8 never-seen `NONE`); the 25 prop rows and T40 (window) wait for item 1
-3. [ ] **Tune `Z_MIN` / `Z_ACT`.** They're still the placeholders 3 / 5. Dec 4 GPU dry run (WSL, 3 videos → 479 frames, 397 embedded, 82 dup, 0 dropped): "where is my passport" came back `ask` (z 3.2, a hallway), so `Z_MIN=3` false-finds. Steps: replay the recordings, run `run_testset.py --sweep`, set the values, do the HTTP run, then look at the 28 returned frames. · Daniel
-4. [ ] **Fill in the 3 test-set numbers in the README.** All three are "—", and [summary.md](../eval/results/summary.md) says "Pending". · Daniel
-5. [ ] **Pass gate 2 (demo row 2):** "where are my keys" answered correctly end to end on a replayed day. This has never passed, because keys aren't in any recording. · All
+1. [x] **Record the test-set props.** 25 of the 28 find queries in [test_set.csv](../eval/test_set.csv) ask about objects that appear in no recording: water bottle, sunglasses, mug, notebook, keys, earbuds case and charger. [ground_truth.csv](../eval/ground_truth.csv) only covers the wallet, backpack, doors, whiteboard and campus landmarks. Items 2–5 can't happen until this is done. · Aziz · Done Dec 13: `all-props.mp4` (earbuds case, wallet, charger), `props-2.mp4` (cup, keys, water bottle, notebook, glasses), `props-2-end.mp4` (wallet), start clocks 16:40/16:41/16:42. Glasses and a cup stand in for sunglasses and the mug
+2. [x] **Fill `expected_window`** for all 40 rows of `test_set.csv` from `ground_truth.csv`. · Varick · Done Dec 13 on `props-test-set`: 40 of 40, exact visible times; wording changes are in [data.md](data.md)
+3. [ ] **Tune `Z_MIN` / `Z_ACT`.** Dec 13: `Z_MIN` = 4.5 (sweep: keeps all 28 present queries, rejects every never-seen one except passport; thin margin, best wrong 4.38 vs keys 4.68). `Z_ACT` stays 5 for now: the sweep picks 4.5, but the water bottle's old spot scores 5.82. Left: record a separate clip with ≥ 15 s between a prop's two spots, then settle `Z_ACT`. · Daniel
+4. [x] **Fill in the 3 test-set numbers in the README.** · Daniel · Done Dec 13: 23/28, 1 false find (passport → the PASSPORT wallet), 0.06 s median; review in [summary.md](../eval/results/summary.md)
+5. [x] **Pass gate 2 (demo row 2):** "where are my keys" answered correctly end to end on a replayed day. · All · Done Dec 13: right frame on the `/ask` page twice in a row (MAYBE, "27 min ago · 4:41 PM", 0.9 s then 0.2 s), laptop browser, not the iPhone
 6. [x] **Add the LICENSE file (R16).** It isn't on `main`, so the README's License link is broken. Add it with GitHub's Apache-2.0 template. · Aziz · Done Dec 4 on `item-completion`: body of `api.github.com/licenses/apache-2.0`, unchanged
 7. [x] **Fix the Gemma 4 license in the README model table.** It says "TBD", but [spec.md](spec.md) records it as checked on Oct 25: Apache-2.0. · All · Done Dec 4 on `item-completion`
 8. [x] **Write the README section "Ask page and answer card (Varick)".** It's still `TODO`. · Varick · Done Dec 4 on `item-completion`, written from `remem/answer/` + `static/ask.html`/`card.js`
@@ -23,7 +23,7 @@ Checked against the code on `main` at `ca8074e` (PR #9) on 2026-12-03. Every bra
 
 ## Checks not made yet
 
-14. [ ] **Demo rows 1–6:** none is recorded as passing twice. Rows 2 and 3 also need keys and sunglasses on camera. · All
+14. [ ] **Demo rows 1–6:** only row 2 has passed twice, on replay. Row 3 needs sunglasses on camera. Row 4 (passport) fails while the wallet with PASSPORT on its cover is in view, so keep that wallet off camera. · All
 15. [ ] **R1 at the 5 fps trial:** the real rate over the tunnel was never measured, and the spec says 3 fps. Measure it, then keep 5 fps or revert [camera.html:27](../static/camera.html#L27). Screen-lock behaviour is also unchecked. · Aziz
 16. [ ] **R10 push-to-talk:** only tested on a Mac with whisper-tiny. Not tried on an iPhone, or with whisper-small on the GPU. · Varick
 17. [ ] **R11 sighting timeline:** never checked against real hits from several visits. · Varick
