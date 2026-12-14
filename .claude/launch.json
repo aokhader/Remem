@@ -12,7 +12,7 @@
       "name": "remem-gpu",
       "runtimeExecutable": "wsl",
       "runtimeArgs": ["-d", "Ubuntu", "--", "bash", "-lc",
-        "REMEM_INDEX=gemma VERIFY_BACKEND=none REMEM_DATA_DIR=data/dryrun exec ~/.venvs/remem/bin/python -m uvicorn remem.app:app --host 127.0.0.1 --port 8001 --workers 1"],
+        "REMEM_INDEX=gemma VERIFY_BACKEND=none REMEM_DATA_DIR=data/replay-day1 exec ~/.venvs/remem/bin/python -m uvicorn remem.app:app --host 127.0.0.1 --port 8001 --workers 1"],
       "port": 8001
     }
   ]

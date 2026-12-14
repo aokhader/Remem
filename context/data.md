@@ -43,6 +43,7 @@ water bottle,chair next to the projector,14:58:15,move,
 | T33–T36 | 4 | asked after a move ("…now"); 3 moved props + 1 second phrasing | new spot's window, `act` |
 | T37–T40 | 4 | moment recall ("when was I at …") | stretch window, `act` |
 
+- **As recorded Dec 13** (`all-props.mp4`, `props-2.mp4`, `props-2-end.mp4`): glasses instead of sunglasses, cup instead of mug, "parking lot" for T40, and "hair dryer" for umbrella in T26 (a patio umbrella is on camera). Find windows are exact visible times from contact sheets, not `-end`. T34 (glasses) and T35 (cup) weren't moved, so only T33 and T36 ask after a move.
 - All 40 run **after the whole day has replayed**, so a moved prop's present queries also expect its newest spot.
 - Phrasings must exercise R6's regex: "where are my X", "where is my X", "have you seen my X", "where did I leave my X", "where's my X", "when was I at the X".
 - Varick drafts all 40 rows with windows blank by 3:45, fills windows from `ground_truth.csv` right after S1.
@@ -64,7 +65,7 @@ T37,when was I at the whiteboard,whiteboard,14:47:00-14:49:30,act
    - **z_min** = keeps the true frame in C for **≥ 90% of present queries** while **every never-seen query lands in None**.
    - If both can't hold, never-seen → None wins (false-found target is 0). Log it in `decisions.md`. (PROPOSED tie-break)
    - Expect z_min to rise: with ~1,800 frames, even pure noise puts a few frames above z = 3.
-4. Write `Z_MIN`, `Z_ACT` to `.env`, restart, run `python eval/run_testset.py` end to end over HTTP on localhost. Look at the 28 answer frames once: a frame inside the window that doesn't show the object is still wrong.
+4. Write `Z_MIN`, `Z_ACT` to `.env`, restart, run `python eval/run_testset.py --base-url http://127.0.0.1:8001` (the `remem-gpu` server; same `REMEM_DATA_DIR`) end to end over HTTP on localhost. Look at the 28 answer frames once: a frame inside the window that doesn't show the object is still wrong. Write the verdicts to `eval/review-dec13.md`, not `summary.md`: every run overwrites that one.
 5. Same for `CONF_ACT`/`CONF_ASK` (0.8/0.5) only if R8 ships.
 
 **README numbers** (Daniel writes `eval/results/summary.md`; R16):

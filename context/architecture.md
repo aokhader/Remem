@@ -34,7 +34,7 @@ Remem/
 │   ├── index/                    Daniel R3 R4 R7 R13: __init__.py (facade) stub.py gemma.py rank.py decide.py dedupe.py recall.py cli.py
 │   └── answer/                   Varick R6 R9 R10 R11 R14 (+R8): routes.py extract.py card.py verify.py stt.py
 ├── static/  camera.html dashboard.html (Aziz) · ask.html card.js card.css (Varick; dashboard imports card.js)
-├── eval/    ground_truth.csv (Aziz) · test_set.csv (Varick) · run_testset.py + results/summary.md (Daniel)
+├── eval/    ground_truth.csv (Aziz) · test_set.csv (Varick) · run_testset.py + results/summary.md (Daniel) · review-dec13.md (hand-checked frames)
 ├── tests/   fixtures/*.json (from contracts.md, frozen) · test_decide.py (Daniel) · test_extract.py (Varick)
 ├── spikes/<name>/                each person's scratch scripts; nobody else edits
 └── data/                         gitignored. One DATA_DIR per run: data/live/, data/replay-day1/, data/videos/

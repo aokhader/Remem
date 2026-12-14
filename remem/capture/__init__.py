@@ -21,7 +21,8 @@ def status() -> StatusSnapshot:
         mode = "stalled" if lag >= config.STALL_S else "streaming"
     return StatusSnapshot(now=now, mode=mode, frames_received=received, frames_dropped=dropped,
                           last_frame_id=last_id, last_frame_ts=last_ts, ingest_lag_s=lag,
-                          queue_depth=queue.depth(), index=index.stats(), replay=job)
+                          queue_depth=queue.depth(), index=index.stats(), replay=job,
+                          z_min=config.Z_MIN, z_act=config.Z_ACT)
 
 
 __all__ = ["start_worker", "status", "stop_worker"]
